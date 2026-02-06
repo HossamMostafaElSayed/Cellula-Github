@@ -9,6 +9,7 @@ from torchvision.utils import make_grid
 from src.data_loader import IMAGENET_MEAN, IMAGENET_STD
 
 
+
 def _extract_targets(dataset: Dataset) -> List[int]:
     if isinstance(dataset, Subset):
         return [dataset.dataset.targets[idx] for idx in dataset.indices]
