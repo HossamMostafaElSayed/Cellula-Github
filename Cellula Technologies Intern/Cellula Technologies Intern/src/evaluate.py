@@ -7,6 +7,7 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from torch.utils.data import DataLoader, Subset
 
 
+
 def evaluate_model(
     model: torch.nn.Module,
     test_loader: DataLoader,
