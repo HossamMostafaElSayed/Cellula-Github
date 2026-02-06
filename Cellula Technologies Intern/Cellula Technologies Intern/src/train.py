@@ -5,6 +5,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 
+
 def train_model(
     model: nn.Module,
     train_loader: DataLoader,
