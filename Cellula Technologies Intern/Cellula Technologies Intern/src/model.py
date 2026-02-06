@@ -4,6 +4,7 @@ import torch
 from torch import nn
 
 
+
 class TeethCNN(nn.Module):
     def __init__(self, num_classes: int = 7) -> None:
         super().__init__()
