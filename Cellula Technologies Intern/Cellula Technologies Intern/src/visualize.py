@@ -29,10 +29,17 @@ def plot_class_distribution(dataset: Dataset) -> None:
     if not targets or not class_names:
         raise ValueError("Dataset must provide targets and class names.")
 
-    counts = np.bincount(targets, minlength=len(class_names))
+    # Remove OUT, OUTPUT, OUTS classes if present
+    classes_to_remove = ['OUT', 'OUTPUT', 'OUTS']
+    keep_indices = [i for i, name in enumerate(class_names) if name not in classes_to_remove]
+    class_names_filtered = [class_names[i] for i in keep_indices]
+    # Remap targets to filtered indices
+    index_map = {old_idx: new_idx for new_idx, old_idx in enumerate(keep_indices)}
+    filtered_targets = [index_map[t] for t in targets if t in keep_indices]
+    counts = np.bincount(filtered_targets, minlength=len(class_names_filtered))
 
     plt.figure(figsize=(10, 4))
-    plt.bar(class_names, counts)
+    plt.bar(class_names_filtered, counts)
     plt.title("Class Distribution")
     plt.xlabel("Class")
     plt.ylabel("Count")

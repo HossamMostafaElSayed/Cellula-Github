@@ -31,8 +31,8 @@ def train_model(
             inputs = inputs.to(device)
             labels = labels.to(device)
 
-            optimizer.zero_grad()
-            outputs = model(inputs)
+            optimizer.zero_grad() 
+            outputs = model(inputs) 
             loss = criterion(outputs, labels)
             loss.backward()
             optimizer.step()

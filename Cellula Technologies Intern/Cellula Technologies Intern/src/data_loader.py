@@ -64,17 +64,32 @@ def get_dataloaders(config: Config) -> Tuple[DataLoader, DataLoader, Optional[Da
     train_transform, val_transform = _build_transforms(config.IMAGE_SIZE)
 
     split_dirs = _resolve_split_dirs(config.DATA_DIR)
+    def filter_classes(dataset):
+        # Remove OUT, OUTPUT, OUTS, OUTPUTS from class_to_idx and samples (case-insensitive)
+        classes_to_remove = {'OUT', 'OUTPUT', 'OUTS', 'OUTPUTS'}
+        keep_classes = [c for c in dataset.classes if c.upper() not in classes_to_remove]
+        keep_indices = [dataset.class_to_idx[c] for c in keep_classes]
+        # Build new class_to_idx
+        new_class_to_idx = {c: i for i, c in enumerate(keep_classes)}
+        # Filter samples
+        new_samples = [(path, new_class_to_idx[c]) for path, label in dataset.samples if dataset.classes[label] in keep_classes for c in [dataset.classes[label]]]
+        dataset.classes = keep_classes
+        dataset.class_to_idx = new_class_to_idx
+        dataset.samples = new_samples
+        dataset.targets = [label for _, label in new_samples]
+        return dataset
+
     if split_dirs:
         train_dir, val_dir, test_dir = split_dirs
-        train_dataset = datasets.ImageFolder(train_dir, transform=train_transform)
-        val_dataset = datasets.ImageFolder(val_dir, transform=val_transform)
+        train_dataset = filter_classes(datasets.ImageFolder(train_dir, transform=train_transform))
+        val_dataset = filter_classes(datasets.ImageFolder(val_dir, transform=val_transform))
         test_dataset = (
-            datasets.ImageFolder(test_dir, transform=val_transform)
+            filter_classes(datasets.ImageFolder(test_dir, transform=val_transform))
             if test_dir
             else None
         )
     else:
-        base_dataset = datasets.ImageFolder(config.DATA_DIR)
+        base_dataset = filter_classes(datasets.ImageFolder(config.DATA_DIR))
         total_size = len(base_dataset)
         val_size = int(total_size * config.VAL_SPLIT)
         train_size = total_size - val_size
@@ -83,11 +98,11 @@ def get_dataloaders(config: Config) -> Tuple[DataLoader, DataLoader, Optional[Da
         train_subset, val_subset = random_split(base_dataset, [train_size, val_size], generator=generator)
 
         train_dataset = Subset(
-            datasets.ImageFolder(config.DATA_DIR, transform=train_transform),
+            filter_classes(datasets.ImageFolder(config.DATA_DIR, transform=train_transform)),
             train_subset.indices,
         )
         val_dataset = Subset(
-            datasets.ImageFolder(config.DATA_DIR, transform=val_transform),
+            filter_classes(datasets.ImageFolder(config.DATA_DIR, transform=val_transform)),
             val_subset.indices,
         )
         test_dataset = None
