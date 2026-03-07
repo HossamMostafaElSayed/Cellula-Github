@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  water-segmentation-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped
+    container_name: water-segmentation
