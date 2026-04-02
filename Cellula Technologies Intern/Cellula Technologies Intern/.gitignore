@@ -1,0 +1,46 @@
+# Root allowlist: keep only transformer-related project files and notebooks
+# Ignore everything by default
+/*
+
+# Keep this file
+!/.gitignore
+
+# Keep notebooks at workspace root
+!/*.ipynb
+
+# Keep the transformers project tree
+!/transformers/
+!/transformers/**
+
+# Exclude environment and editor artifacts
+/.venv/
+/.vscode/
+/transformers/**/.venv/
+/transformers/**/venv/
+
+# Exclude Python cache/bytecode
+/transformers/**/__pycache__/
+/transformers/**/*.pyc
+/transformers/**/*.pyo
+/transformers/**/*.pyd
+
+# Exclude large datasets and training outputs
+/transformers/dataset_root/
+/transformers/Shop DataSet/
+/transformers/outputs_pretrained_cnn3d_ipynb/
+/transformers/transformers/outputs_pretrained_cnn3d_ipynb/
+
+# Exclude model/checkpoint binaries
+/transformers/**/*.pt
+/transformers/**/*.pth
+/transformers/**/*.ckpt
+
+# Keep deployment code but exclude runtime/generated files
+/transformers/django_deployment/db.sqlite3
+/transformers/django_deployment/media/
+/transformers/django_deployment/staticfiles/
+/transformers/django_deployment/*.log
+
+# Exclude OS/editor noise
+/transformers/**/.DS_Store
+/transformers/**/Thumbs.db
